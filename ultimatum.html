@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ULTIMATUM</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#15171a;--p:#1c1f24;--l:#2e333b;--t:#e6e9ee;--m:#98a1ae;--a:#f08bb4;color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--t);font:14px/1.5 'IBM Plex Sans',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+nav{display:flex;gap:6px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--l);flex-wrap:wrap}
+b.logo{font:700 15px Archivo,sans-serif;font-stretch:125%;margin-right:auto}
+button,select,input{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button:hover,button.on{border-color:var(--a)}:focus-visible{outline:2px solid var(--a)}
+main{flex:1;display:flex;min-height:0;position:relative}
+aside{width:250px;overflow:auto;padding:12px;background:var(--p);border-color:var(--l);border-style:solid;border-width:0 1px;display:flex;flex-direction:column;gap:8px}
+#view{flex:1;position:relative;min-width:0;min-height:300px}#view canvas,#sch{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#sch{display:none;background:var(--bg)}
+#bar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+#msg{position:absolute;bottom:8px;left:12px;color:var(--m)}
+#hero{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;padding:6vw;background:linear-gradient(90deg,var(--bg) 35%,transparent)}
+h1{font:700 clamp(32px,6vw,76px)/1 Archivo,sans-serif;font-stretch:125%;max-width:11ch}
+#hero p{max-width:52ch;color:var(--m);margin:20px 0}small,dd{color:var(--m)}dt{margin-top:4px}
+video{width:100%;transform:scaleX(-1);border-radius:6px;background:#000}
+#dot{position:absolute;width:14px;height:14px;border:2px solid var(--a);border-radius:50%;display:none;margin:-7px;pointer-events:none;z-index:2}
+body.home aside,body.home #bar,body:not(.air) #air{display:none}body:not(.home) #hero,body:not(.design) .ds{display:none}
+@media(max-width:800px){body{height:auto}main{flex-direction:column}aside{width:100%}#view{height:65vh;flex:none}}
+button{transition:transform .15s,border-color .2s,box-shadow .2s}button:hover{transform:translateY(-1px);box-shadow:0 4px 14px #f08bb433}button:active{transform:scale(.96)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}nav,aside,#bar{animation:in .45s ease both}#hero>*{animation:in .8s ease both}#hero p{animation-delay:.15s}#hero div{animation-delay:.3s}
+.cambox{position:relative}#hand{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}#count{margin-left:auto;align-self:center;color:var(--m)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--bg:#0e1a16;--p:#13241e;--l:#294038;--t:#f3efe7;--m:#a9b8b0}
+h1,h2,h3,b.logo{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-stretch:normal}b.logo{font-size:24px}
+button{border-radius:20px}.go{background:linear-gradient(100deg,#7b4dff,#e8559a,#ff8a4c);border:0;color:#fff}
+#view{display:flex;flex-direction:column}#bar{position:static;padding:8px;border-bottom:1px solid var(--l)}#stage{flex:1;position:relative;min-height:0}
+#hero{display:block;overflow:auto;padding:0;background:none}#hero section{padding:48px 6vw;background:var(--bg)}
+#hero .top{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,var(--bg) 40%,transparent)}
+#hero h1{font-size:clamp(48px,8vw,104px);max-width:9ch}h1 em{background:linear-gradient(90deg,#a98bff,#ff7eb3,#ffa45c);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:36px}#hero .cream{background:#f3efe7;color:#14231e}.cream p{color:#47554f}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px;margin-top:20px}.cols h3{font-size:28px;border-top:1px solid #14231e44;padding-top:12px}
+</style></head><body class="home">
+<nav><b class="logo">ULTIMATUM</b><button data-go="home">Home</button><button data-go="studio">Circuit Studio</button><button data-go="design">Designer Space</button><button data-go="air">AirLab</button></nav>
+<main>
+<aside id="left"><div class="ds"><b>Ready circuits</b><div id="blocks"></div></div><b>Components</b><input id="q" placeholder="Search name or category" aria-label="Search components"><div id="lib"></div><b>Properties</b><div id="props"></div></aside>
+<div id="view">
+<div id="bar"><button id="mode">2D schematic</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="rot">Rotate</button><button id="del">Delete</button><button class="ds" id="dup">Duplicate</button><button class="ds on" id="whole">Move whole circuit</button><button class="ds" id="pan">Pan</button><button class="ds" id="check">Check wiring</button><button id="fit">Fit all</button><button id="top">Top view</button><button id="fx">Wire pulses</button><button id="reset">Reset view</button>
+<input id="name" value="My circuit" aria-label="Project name" size="12"><button id="save">Save</button><select id="list" aria-label="Saved projects"></select><button id="drop">Delete saved</button><button id="exp">Export JSON</button><span id="count"></span></div>
+<div id="stage"><div id="gl" style="position:absolute;inset:0"></div><svg id="sch"></svg><div id="dot"></div><div id="msg">Click one pin, then another, to wire them. Drag parts to move.</div>
+</div><div id="hero">
+<section class="top"><h1>Engineer the <em>impossible.</em></h1><p>Build circuits on a 3D breadboard, read them as schematics and steer them with your hands.</p><div><button data-go="design" class="go">Start building</button> <button data-go="air">Explore the lab</button></div></section>
+<section class="cream"><h2>From parts to a working plan</h2><div class="cols"><article><h3>Place</h3><p>Drop chips and components onto breadboards without stacking them.</p></article><article><h3>Connect</h3><p>Join pins with colour-coded jumpers, each at its own height.</p></article><article><h3>Check</h3><p>Catch shorts, bare LEDs and unwired parts before you build.</p></article></div></section>
+<section><h2>Still on the bench</h2><p>Circuit simulation, PCB layout, HDL tools and the AI engineer are not built yet.</p></section>
+</div>
+</div>
+<aside id="air"><b>AirLab</b><button id="cam">Enable camera</button><small>Video is processed in this browser and is not uploaded.</small><div class="cambox"><video id="vid" muted playsinline></video><canvas id="hand" width="640" height="480"></canvas></div>
+<div id="stat">Tracking off</div><div id="gest">Gesture: none</div>
+<label>Sensitivity <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label><button id="calib">Calibrate zoom</button>
+<small>Open palm and move: rotate<br>Palm push toward camera: reset view<br>Thumb and index only: zoom<br>Two fingers: move selected part<br>Index only: point<br>Thumbs up: select pointed item<br>Fist: hold still<br>Two open hands: spread to zoom</small></aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;
+// pins: [name, x, z]
+const LIB={
+battery:{n:'9 V battery',c:'Power electronics',s:[2,1,1.2],col:0x30353d,pins:[['+',-.5,.9],['−',.5,.9]],spec:{Voltage:'9 V nominal',Size:'26.5 × 48.5 × 17.5 mm (PP3)'}},
+resistor:{n:'Resistor 330 Ω',c:'Resistors',s:[1.4,.5,.5],col:0xc9a875,pins:[['1',-1.2,0],['2',1.2,0]],spec:{Resistance:'330 Ω ±5 %',Power:'0.25 W',Body:'about 6.3 × 2.3 mm'}},
+led:{n:'Red LED 5 mm',c:'Diodes',s:[.7,1,.7],col:0xd8403a,pins:[['A',-.5,.8],['K',.5,.8]],spec:{'Forward voltage':'about 2 V','Typical current':'10–20 mA',Diameter:'5 mm'}},
+cap:{n:'Capacitor 100 µF',c:'Capacitors',s:[.9,1.3,.9],col:0x2b5c8a,pins:[['+',-.4,.9],['−',.4,.9]],spec:{Capacitance:'100 µF',Rating:'16 V, polarised'}},
+ne555:{n:'NE555 timer',c:'Integrated circuits',s:[2.2,.5,1.2],col:0x222428,pins:['GND','TRIG','OUT','RESET','CTRL','THRES','DISCH','VCC'].map((p,i)=>[p,i<4?-.75+i*.5:.75-(i-4)*.5,i<4?1:-1]),spec:{Supply:'4.5–16 V',Package:'DIP-8'},url:'https://www.ti.com/lit/ds/symlink/ne555.pdf'},
+esp32:{n:'ESP32-WROOM-32',c:'Microcontrollers',s:[2,.4,2.8],col:0x8b939e,pins:[['3V3',-1.5,-1],['GND',-1.5,0],['GPIO2',1.5,-1],['GPIO4',1.5,0]],spec:{Supply:'3.0–3.6 V',Module:'18 × 25.5 × 3.1 mm',Note:'Only 4 module pins are modelled'},url:'https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf'}};
+const res=(n,v,b)=>({n:'Resistor '+n,c:'Resistors',s:[1.4,.5,.5],col:0xc9a875,bands:b,pins:[['1',-1.2,0],['2',1.2,0]],spec:{Resistance:v,Power:'0.25 W'}});
+const capv=(n,h)=>({n:'Capacitor '+n,c:'Capacitors',s:[.8,h,.8],col:0x2b5c8a,cyl:1,pins:[['+',-.4,.9],['−',.4,.9]],spec:{Capacitance:n,Note:'Check voltage rating and polarity type'}});
+const row=(names,x,z,step)=>names.map((n,i)=>[n,x+i*step,z]);
+const box=(n,c,s,col,pins,spec)=>({n,c,s,col,pins,spec});
+Object.assign(LIB,{r10k:res('10 kΩ','10 kΩ',[0x6b3f22,0x111111,0xe8791e,0xc8a032]),r68k:res('68 kΩ','68 kΩ',[0x2458c7,0x777777,0xe8791e,0xc8a032]),
+c10u:capv('10 µF',1),c100n:capv('100 nF',.5),
+reg:box('7805 regulator','Power electronics',[1.4,1.4,.5],0x222428,row(['IN','GND','OUT'],-.6,.9,.6),{Output:'5 V',Input:'about 7–25 V',Note:'Datasheet suggests 0.33 µF in, 0.1 µF out'}),
+q:box('2N2222 NPN','Transistors',[.8,.8,.6],0x222428,row(['E','B','C'],-.5,.8,.5),{Type:'NPN BJT',Note:'Pin order varies by maker'}),
+nand:{...box('7400 quad NAND','Logic gates',[3.6,.5,1.2],0x222428,[...row(['1A','1B','1Y','2A','2B','2Y','GND'],-1.5,1,.5),...row(['3Y','3A','3B','4Y','4A','4B','VCC'],1.5,-1,-.5)],{Supply:'5 V (74LS00)',Package:'DIP-14'}),dip:1},
+uno:box('Arduino Uno','Microcontrollers',[3.4,.3,2.6],0x17758a,row(['5V','GND','D2','D13','A0'],-1.4,1.8,.7),{Logic:'5 V',Note:'Only 5 pins are modelled'}),
+dht:box('DHT22 sensor','Sensors',[1.2,1.6,.6],0xe4e7ea,row(['VCC','DATA','GND'],-.5,.9,.5),{Supply:'3.3–5.5 V',Measures:'Temperature and humidity'}),
+btn:box('Push button','Connectors',[.9,.5,.9],0x444a53,[['1',-.9,0],['2',.9,0]],{Type:'Momentary, normally open'})});
+const BLOCKS={
+'LED indicator':[[['battery',-4,0],['resistor',0,-2],['led',3,0]],'0+ 1.1,1.2 2.A,2.K 0.−'],
+'5 V power supply':[[['battery',-5,0],['reg',0,0],['c100n',-2,3],['c100n',3,3]],'0+ 1.IN,1.GND 0.−,2+ 1.IN,2− 0.−,3+ 1.OUT,3− 0.−'],
+'555 blinker, about 1 Hz':[[['battery',-6,0],['ne555',0,0],['r10k',-1,-4],['r68k',3,-3],['c10u',4,3],['c100n',-1,4],['resistor',5,-1],['led',7,2]],'0+ 1.VCC,0+ 1.RESET,0.− 1.GND,2.1 1.VCC,2.2 1.DISCH,3.1 1.DISCH,3.2 1.THRES,1.THRES 1.TRIG,4+ 1.THRES,4− 0.−,5+ 1.CTRL,5− 0.−,6.1 1.OUT,6.2 7.A,7.K 0.−'],
+'ESP32 temperature monitor':[[['esp32',-3,0],['dht',3,1],['r10k',1,-3]],'0.3V3 1.VCC,0.GPIO4 1.DATA,0.GND 1.GND,2.1 1.DATA,2.2 0.3V3']};
+let S={n:4,parts:[{id:1,t:'battery',x:-4,z:0,r:0},{id:2,t:'resistor',x:0,z:-2,r:0},{id:3,t:'led',x:3,z:0,r:0}],wires:[[[1,'+'],[2,'1']],[[2,'2'],[3,'A']],[[3,'K'],[1,'−']]]};
+const ext=p=>{const d=LIB[p.t],w=Math.max(d.s[0]/2,...d.pins.map(a=>Math.abs(a[1])))+.15,l=Math.max(d.s[2]/2,...d.pins.map(a=>Math.abs(a[2])))+.15;return Math.round(p.r/(Math.PI/2))%2?[l,w]:[w,l]};
+const clear=(p,skip=[p])=>S.parts.every(q=>skip.includes(q)||Math.abs(p.x-q.x)>=ext(p)[0]+ext(q)[0]||Math.abs(p.z-q.z)>=ext(p)[1]+ext(q)[1]);
+function spot(p){for(let r=0;r<40;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const q={...p,x:p.x+i*.5,z:p.z+j*.5};if(clear(q,[p]))return q}return p}
+const tile=p=>[Math.round(p.x/16),Math.round(p.z/14)];
+function freeSlot(){for(const [i,j] of [[0,0],[1,0],[-1,0],[0,1],[1,1],[-1,1],[0,-1],[1,-1],[-1,-1],[2,0],[-2,0],[0,2]])if(!S.parts.some(p=>{const t=tile(p);return t[0]===i&&t[1]===j}))return[i*16,j*14];return[0,28]}
+function insert(parts,wires){const g='g'+S.n,ids=parts.map(([t,x,z,r=0])=>{born.set(S.n,performance.now()+born.size%12*60);S.parts.push({id:S.n,t,x,z,r,g});return S.n++});for(const [a,b] of wires)S.wires.push([[ids[a[0]],a[1]],[ids[b[0]],b[1]]]);return ids}
+function addBlock(name){snap();const [parts,w]=BLOCKS[name];const o=freeSlot();
+ const end=t=>{const m=t.match(/^(\d+)\.?(.+)$/);return[+m[1],m[2]]};
+ sel=insert(parts.map(([t,x,z])=>[t,x+o[0],z+o[1]]),w.split(',').map(c=>c.split(' ').map(end)))[0];view.tx=o[0];view.tz=o[1];view.r=24;draw();say(name+' added. Click a pin in two circuits to connect them.')}
+function check(){const par={},find=k=>par[k]&&par[k]!==k?find(par[k]):k,net=(p,n)=>find(p.id+':'+n);
+ for(const [a,b] of S.wires){const x=find(a.join(':')),y=find(b.join(':'));if(x!==y)par[x]=y}
+ const of=t=>S.parts.filter(p=>p.t===t),out=[],bats=of('battery');
+ for(const b of bats){if(net(b,'+')===net(b,'−'))out.push('A battery is short-circuited.');
+  for(const l of of('led'))if(net(l,'A')===net(b,'+')&&net(l,'K')===net(b,'−'))out.push('An LED is across 9 V with no resistor.')}
+ const high=[...bats.map(b=>net(b,'+')),...of('reg').map(p=>net(p,'OUT')),...of('uno').map(p=>net(p,'5V'))];
+ for(const e of of('esp32'))if(['3V3','GPIO2','GPIO4'].some(n=>high.includes(net(e,n))))out.push('An ESP32 pin is wired to 5 V or 9 V. It is rated for 3.3 V.');
+ const loose=S.parts.filter(p=>!S.wires.some(w=>w.some(e=>e[0]===p.id)));if(loose.length)out.push('Not wired: '+loose.map(p=>LIB[p.t].n).join(', '));
+ $('props').innerHTML='<b>Wiring check</b><p>'+(out.join('<br>')||'No problems found by these checks.')+'</p><small>Checks only shorts, bare LEDs, ESP32 overvoltage and unwired parts. It is not a simulation.</small>';say(out.length+' issue(s) found')}
+let sel=null,pin=null,past=[],future=[],view={th:.5,ph:.9,r:13};
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));$('gl').appendChild(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,200),ray=new THREE.Raycaster(),G=new THREE.Group();
+const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(5,10,6);
+scene.add(new THREE.HemisphereLight(0xdde8ff,0x222428,.8),sun,G);
+const mesh=(g,c,x,y,z,o={})=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.3,...o}));m.position.set(x,y,z);return m};
+const part=id=>S.parts.find(p=>p.id===id),same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1];
+function pos([id,name]){const p=part(id),q=LIB[p.t].pins.find(a=>a[0]===name),c=Math.cos(p.r),s=Math.sin(p.r);return new THREE.Vector3(p.x+q[1]*c+q[2]*s,.2,p.z-q[1]*s+q[2]*c)}
+const born=new Map(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let pulses=false;
+const B=new THREE.Group();scene.add(B);let boardKey='';
+function boards(){const keys=[...new Set(['0,0',...S.parts.map(p=>tile(p).join())])].sort();if(keys.join('|')===boardKey)return;boardKey=keys.join('|');
+ B.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}});B.clear();
+ for(const k of keys){const [i,j]=k.split(',').map(Number),x=i*16,z=j*14;
+  B.add(mesh(new THREE.BoxGeometry(15.4,.3,12.8),0xe9e5da,x,-.16,z,{metalness:0,roughness:.9}),mesh(new THREE.BoxGeometry(14.8,.02,.4),0xc3beb0,x,0,z));
+  for(const [dz,col] of [[-6,0xd9484d],[-5,0x3b73c4],[5,0xd9484d],[6,0x3b73c4]])B.add(mesh(new THREE.BoxGeometry(14.6,.02,.08),col,x,0,z+dz));
+  const rows=[-5.5,-2.5,-2,-1.5,-1,-.5,.5,1,1.5,2,2.5,5.5],holes=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,.02,.13),new THREE.MeshBasicMaterial({color:0x4a4a45}),rows.length*29),m=new THREE.Matrix4();let n=0;
+  for(const r of rows)for(let c=-14;c<=14;c++)holes.setMatrixAt(n++,m.makeTranslation(x+c*.5,0,z+r));B.add(holes)}}
+function draw(){boards();
+ G.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}});G.clear();
+ for(const p of S.parts){const d=LIB[p.t],g=new THREE.Group(),[w,h,l]=d.s;g.position.set(p.x,0,p.z);g.rotation.y=p.r;g.userData.part=p.id;
+  const glow={emissive:p.id===sel?0x174a80:0};
+  let geo=new THREE.BoxGeometry(w,h,l);
+  if(p.t==='led'||p.t==='cap'||d.cyl)geo=new THREE.CylinderGeometry(w/2,w/2,h,32);
+  if(d.bands||p.t==='resistor')geo=new THREE.CylinderGeometry(h/2,h/2,w,24).rotateZ(Math.PI/2);
+  g.add(mesh(geo,d.col,0,h/2+.2,0,glow));
+  if(p.t==='led')g.add(mesh(new THREE.SphereGeometry(w/2,24,12,0,7,0,1.6),d.col,0,h+.2,0,glow));
+  if(d.bands||p.t==='resistor')(d.bands||[0xe8791e,0xe8791e,0x6b3f22,0xc8a032]).map((c,i)=>[[-.4,-.15,.1,.45][i],c]).forEach(([x,c])=>g.add(mesh(new THREE.CylinderGeometry(.27,.27,.09,24).rotateZ(Math.PI/2),c,x,h/2+.2,0)));
+  if(p.t==='esp32')g.add(mesh(new THREE.BoxGeometry(1.5,.2,1.7),0xc5ccd4,0,.65,.3,{metalness:.8}));
+  if(p.t==='ne555')g.add(mesh(new THREE.SphereGeometry(.1),0x98a1ae,-.85,h+.2,.35));
+  for(const [n,x,z] of d.pins){const on=same(pin,[p.id,n]),m=mesh(new THREE.SphereGeometry(.16,16,12),on?0xf08bb4:0xd5b46a,x,.2,z,{metalness:.7});m.userData.pin=[p.id,n];g.add(m);
+   const len=Math.hypot(x,z),leg=mesh(new THREE.BoxGeometry(.07,.07,len),0xaab1bb,x/2,.2,z/2);leg.rotation.y=Math.atan2(x,z);g.add(leg)}
+  if(p.id===sel){const ring=mesh(new THREE.TorusGeometry(Math.max(w,l)*.8+.4,.04,8,64).rotateX(Math.PI/2),0xf08bb4,0,.08,0,{emissive:0xf08bb4});ring.userData.ring=1;g.add(ring)}
+  G.add(g)}
+ S.wires.forEach(([a,b],i)=>{const u=pos(a),v=pos(b),h=.9+(i%16)*.28,P=(x,z)=>new THREE.Vector3(x,h,z),pts=[u,P(u.x,u.z),P(v.x,u.z),P(v.x,v.z),v],path=new THREE.CurvePath();
+  for(let k=1;k<pts.length;k++)if(pts[k].distanceTo(pts[k-1])>.01)path.add(new THREE.LineCurve3(pts[k-1],pts[k]));
+  const faded=sel&&a[0]!==sel&&b[0]!==sel;
+  G.add(mesh(new THREE.TubeGeometry(path,160,.055,8),wireColor(a,b,i),0,0,0,{transparent:!!faded,opacity:faded?.15:1}));
+  const dot=mesh(new THREE.SphereGeometry(.1,10,8),0xffffff,0,-5,0);dot.userData.curve=path;G.add(dot)});
+ schematic();props();$('count').textContent=S.parts.length+' parts, '+S.wires.length+' wires'}
+const wireColor=(a,b,i)=>{const bat=[a,b].find(e=>part(e[0]).t==='battery');return bat?(bat[1]==='+'?0xe5484d:0x20252b):[0xf2a93b,0x3d9be9,0x3fae6a,0xa56be8,0xf26a2e,0x1fb5ad,0xe0569b][i%7]};
+function schematic(){const K=80,X=v=>v.x*K,Y=v=>v.z*K;let h='';
+ S.wires.forEach(([a,b],i)=>{const u=pos(a),v=pos(b),mx=(X(u)+X(v))/2+(i%9-4)*11,faded=sel&&a[0]!==sel&&b[0]!==sel,c=wireColor(a,b,i);h+=`<polyline points="${X(u)},${Y(u)} ${mx},${Y(u)} ${mx},${Y(v)} ${X(v)},${Y(v)}" fill="none" stroke="#${(c===0x20252b?0x9aa6a0:c).toString(16)}" stroke-width="2.5" opacity="${faded?.15:1}"/>`});
+ for(const p of S.parts){const [w,l]=ext(p);h+=`<rect x="${(p.x-w)*K}" y="${(p.z-l)*K}" width="${w*2*K}" height="${l*2*K}" rx="10" fill="#f3efe708" stroke="${p.id===sel?'#f08bb4':'#294038'}" data-id="${p.id}"/><text x="${p.x*K}" y="${(p.z-l)*K-8}" fill="#f3efe7" font-size="15" text-anchor="middle">${LIB[p.t].n}</text>`;
+  for(const [n] of LIB[p.t].pins){const v=pos([p.id,n]);h+=`<circle cx="${X(v)}" cy="${Y(v)}" r="7" fill="${same(pin,[p.id,n])?'#f08bb4':'#d5b46a'}" data-id="${p.id}" data-pin="${n}"/><text x="${X(v)}" y="${Y(v)-11}" fill="#a9b8b0" font-size="11" text-anchor="middle">${n}</text>`}}
+ const xs=S.parts.map(p=>p.x*K),zs=S.parts.map(p=>p.z*K),x0=Math.min(-300,...xs)-160,z0=Math.min(-200,...zs)-160;$('sch').setAttribute('viewBox',`${x0} ${z0} ${Math.max(300,...xs)+160-x0} ${Math.max(200,...zs)+160-z0}`);$('sch').innerHTML=h}
+function props(){const p=part(sel);if(!p){$('props').innerHTML='<small>Select a part to see its data.</small>';return}const d=LIB[p.t];
+ $('props').innerHTML=`<b>${d.n}</b><dl>${Object.entries(d.spec).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}<dt>Pins</dt><dd>${d.pins.map(a=>a[0]).join(', ')}</dd><dt>Connections</dt><dd>${S.wires.filter(w=>w.some(e=>e[0]===sel)).map(w=>w.map(e=>LIB[part(e[0]).t].n+' '+e[1]).join(' to ')).join('<br>')||'None'}</dd></dl>${d.url?`<a href="${d.url}" target="_blank" style="color:var(--a)">Open datasheet</a>`:''}`}
+const snap=()=>{past.push(JSON.stringify(S));future=[]};
+function step(from,to){if(!from.length)return say('Nothing to '+(from===past?'undo':'redo'));to.push(JSON.stringify(S));S=JSON.parse(from.pop());sel=pin=null;draw()}
+function add(t,x=0,z=0){snap();sel=S.n++;born.set(sel,performance.now());const p={id:sel,t,x,z,r:0};S.parts.push(p);Object.assign(p,spot(p));draw()}
+function pick(t){
+ if(t.pin){sel=t.pin[0];if(!pin){pin=t.pin;say('Now pick the second pin')}else{if(!same(pin,t.pin)){snap();const i=S.wires.findIndex(([a,b])=>same(a,pin)&&same(b,t.pin)||same(b,pin)&&same(a,t.pin));i<0?S.wires.push([pin,t.pin]):S.wires.splice(i,1);say(i<0?'Wire added':'Wire removed')}pin=null}}
+ else{sel=t.part||null;pin=null}draw()}
+function hit(cx,cy){const b=R.domElement.getBoundingClientRect();ray.setFromCamera({x:(cx-b.left)/b.width*2-1,y:1-(cy-b.top)/b.height*2},cam);
+ let o=ray.intersectObjects(G.children,true).find(i=>!i.object.userData.curve&&!i.object.userData.ring)?.object;if(o?.userData.pin)return{pin:o.userData.pin};while(o&&!o.userData.part)o=o.parent;return o?{part:o.userData.part}:{}}
+const floor=()=>ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3()),sn=v=>Math.max(-34,Math.min(34,Math.round(v*2)/2));
+function orbit(dx,dy){view.th-=dx;view.ph=Math.max(.1,Math.min(1.5,view.ph-dy))}
+const zoom=r=>view.r=Math.max(4,Math.min(60,r)),home=()=>view={th:.5,ph:.9,r:13,tx:0,tz:0};home();
+let drag=null,whole=true,panning=false;const c=R.domElement;
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);const t=hit(e.clientX,e.clientY);drag={x:e.clientX,y:e.clientY,t,pan:panning||e.shiftKey||e.button===2};if(drag.pan)return;if(t.part){sel=t.part;draw()}};
+c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+ if(drag.pan){const k=view.r*.0015,a=view.th;view.tx-=(dx*Math.cos(a)+dy*Math.sin(a))*k;view.tz-=(-dx*Math.sin(a)+dy*Math.cos(a))*k;drag.x=e.clientX;drag.y=e.clientY}else if(drag.t.part){if(!drag.moved)snap();hit(e.clientX,e.clientY);const v=floor(),p=part(drag.t.part);if(v){const mx=sn(v.x)-p.x,mz=sn(v.z)-p.z;const set=whole&&document.body.className==='design'&&p.g?S.parts.filter(q=>q.g===p.g):[p],move=k=>set.forEach(q=>{q.x+=mx*k;q.z+=mz*k});move(1);if(set.some(q=>!clear(q,set)))move(-1);draw()}}else{orbit(dx*.008,dy*.008);drag.x=e.clientX;drag.y=e.clientY}drag.moved=true};
+c.onpointerup=()=>{if(drag&&!drag.moved&&!drag.pan)pick(drag.t);drag=null};c.onpointercancel=()=>drag=null;
+c.onwheel=e=>{e.preventDefault();zoom(view.r*(1+e.deltaY*.001))};
+c.oncontextmenu=e=>e.preventDefault();c.ondragover=e=>e.preventDefault();c.ondrop=e=>{e.preventDefault();const t=e.dataTransfer.getData('t');if(!LIB[t])return;hit(e.clientX,e.clientY);const v=floor();if(v)add(t,sn(v.x),sn(v.z))};
+$('sch').onclick=e=>{const {id,pin:n}=e.target.dataset;pick(n?{pin:[+id,n]}:{part:+id})};
+function lib(){const q=$('q').value.toLowerCase();$('lib').innerHTML='';for(const [k,d] of Object.entries(LIB))if((d.n+d.c).toLowerCase().includes(q)){const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;margin-bottom:4px';b.innerHTML=`${d.n}<br><small>${d.c}</small>`;b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('t',k);b.onclick=()=>add(k);$('lib').appendChild(b)}}
+$('q').oninput=lib;
+for(const n in BLOCKS){const b=document.createElement('button');b.textContent=n;b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.onclick=()=>addBlock(n);$('blocks').appendChild(b)}
+$('whole').onclick=()=>{whole=!whole;$('whole').classList.toggle('on',whole)};$('pan').onclick=()=>{panning=!panning;$('pan').classList.toggle('on',panning)};$('check').onclick=check;
+$('dup').onclick=()=>{const p=part(sel);if(!p)return say('Select a part first');snap();const set=whole&&p.g?S.parts.filter(q=>q.g===p.g):[p],ix=id=>set.findIndex(q=>q.id===id);
+ const w=S.wires.filter(w=>w.every(e=>ix(e[0])>=0)).map(w=>w.map(e=>[ix(e[0]),e[1]]));const o=freeSlot(),t=tile(set[0]);sel=insert(set.map(q=>[q.t,q.x+o[0]-t[0]*16,q.z+o[1]-t[1]*14,q.r]),w)[0];view.tx=o[0];view.tz=o[1];draw()};
+$('undo').onclick=()=>step(past,future);$('redo').onclick=()=>step(future,past);$('reset').onclick=home;
+$('rot').onclick=()=>{const p=part(sel);if(!p)return say('Select a part first');snap();p.r+=Math.PI/2;if(!clear(p)){p.r-=Math.PI/2;past.pop();return say('No room to rotate. Move the part first.')}draw()};
+$('del').onclick=()=>{if(!part(sel))return say('Select a part first');snap();S.parts=S.parts.filter(p=>p.id!==sel);S.wires=S.wires.filter(w=>w.every(e=>e[0]!==sel));sel=pin=null;draw()};
+$('mode').onclick=()=>{const two=$('sch').style.display!=='block';$('sch').style.display=two?'block':'none';$('mode').textContent=two?'3D view':'2D schematic'};
+const KEY='ultimatum.projects',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+const store=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch{say('Saving failed. Use Export JSON instead.')}};
+function list(){const s=$('list');s.length=0;s.add(new Option('Open saved…',''));Object.keys(load()).forEach(n=>s.add(new Option(n,n)))}
+$('save').onclick=()=>{const o=load(),n=$('name').value.trim()||'Untitled';o[n]=S;if(store(o)){list();say('Saved '+n)}};
+$('list').onchange=e=>{const n=e.target.value,d=load()[n];if(d){snap();S=d;$('name').value=n;sel=pin=null;draw()}};
+$('drop').onclick=()=>{const o=load(),n=$('list').value;if(!n)return say('Choose a saved project first');delete o[n];if(store(o)){list();say('Deleted '+n)}};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=$('name').value+'.json';a.click()};
+function go(v){document.body.className=v==='home'?'home':v==='air'?'air':v==='design'?'design':'';if(v!=='air')stop()}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+// AirLab
+let tracker,stream,run=0,cand='',count=0,G0='none',last=null,hover=null,cool=0,cal=1.4,ratio=0,sizes=[];
+function stop(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('cam').textContent='Enable camera';$('stat').textContent='Tracking off';$('dot').style.display='none';skeleton([])}
+const status=t=>$('stat').textContent=t;
+$('cam').onclick=async()=>{if(stream)return stop();const my=++run;
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return status('The camera is blocked at this address. Open the file through http://localhost.');
+ status('Waiting for camera permission…');let m;
+ try{m=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'}})}
+ catch(e){return status({NotAllowedError:'Permission was blocked. Allow the camera in your browser and system settings. A chat preview may block it, so run the file through localhost.',NotFoundError:'No camera was found.',NotReadableError:'The camera is busy. Close other apps that use it.'}[e.name]||'Camera error: '+e.message)}
+ if(my!==run)return m.getTracks().forEach(t=>t.stop());
+ stream=m;$('cam').textContent='Disable camera (mouse only)';const v=$('vid');v.srcObject=m;
+ try{await v.play();status('Camera on. Loading hand tracker…');
+  if(!tracker){const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',V=await import(base+'/vision_bundle.mjs');
+   tracker=await V.HandLandmarker.createFromOptions(await V.FilesetResolver.forVisionTasks(base+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:2})}
+  if(my===run){G0='none';last=null;seen=-1;track(my)}}
+ catch(e){if(my===run)status('The camera works, but hand tracking failed to load: '+e.message+'. Check your connection or ad blocker.')}};
+function skeleton(hands){const x=$('hand').getContext('2d');x.clearRect(0,0,640,480);x.strokeStyle=x.fillStyle='#f08bb4';x.lineWidth=3;
+ for(const h of hands){for(const chain of [[0,1,2,3,4],[0,5,6,7,8],[9,10,11,12],[13,14,15,16],[0,17,18,19,20],[5,9,13,17]]){x.beginPath();chain.forEach(i=>x.lineTo(h[i].x*640,h[i].y*480));x.stroke()}
+  for(const p of h){x.beginPath();x.arc(p.x*640,p.y*480,5,0,7);x.fill()}}}
+$('calib').onclick=()=>{if(G0!=='zoom')return say('Hold thumb and index wide apart, then click Calibrate zoom');cal=ratio;say('Zoom calibrated')};
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function classify(h){const up=[8,12,16,20].map(i=>d(h[i],h[0])>d(h[i-2],h[0])*1.15),n=up.filter(Boolean).length,th=d(h[4],h[17])>d(h[3],h[17])*1.1&&d(h[4],h[5])>d(h[0],h[9])*.5;
+ if(n===4)return'open';if(n===2&&up[0]&&up[1])return'move';if(n===1&&up[0])return th?'zoom':'point';if(n===0)return th&&h[4].y<h[5].y-.08?'confirm':'fist';return'none'}
+let seen=-1;
+function track(my){if(my!==run)return;requestAnimationFrame(()=>track(my));const v=$('vid');if(!v.videoWidth||v.currentTime===seen)return;seen=v.currentTime;
+ const hands=tracker.detectForVideo(v,performance.now()).landmarks;skeleton(hands);$('stat').textContent=hands.length?'Tracking '+hands.length+' hand(s)':'Show your hand';
+ if(!hands.length){G0='none';cand='';last=null;sizes=[];$('dot').style.display='none';$('gest').textContent='Gesture: none';return}
+ const h=hands[0],two=hands.length>1&&hands.every(x=>classify(x)==='open'),g=two?'two hands':classify(h);
+ if(g!==cand){cand=g;count=0}if(++count<5)return;
+ const fresh=g!==G0;G0=g;$('gest').textContent='Gesture: '+g;if(fresh){last=null;sizes=[]}
+ const k=+$('sens').value,now=performance.now(),at=two?{x:d(hands[0][9],hands[1][9]),y:0}:{x:1-h[9].x,y:h[9].y};
+ const s=last?{x:last.x+(at.x-last.x)*.4,y:last.y+(at.y-last.y)*.4}:at,dx=last?s.x-last.x:0,dy=last?s.y-last.y:0;last=s;
+ const still=Math.hypot(dx,dy)<.003;$('dot').style.display=g==='point'?'block':'none';
+ if(g==='open'){sizes.push([now,d(h[0],h[9])]);sizes=sizes.filter(a=>now-a[0]<400);
+  if(now>cool&&d(h[0],h[9])>sizes[0][1]*(1+.35/k)){home();cool=now+1500;say('View reset')}else if(!still&&now>cool)orbit(dx*5*k,dy*3*k)}
+ if(g==='two hands'&&!still)zoom(view.r-dx*25*k);
+ if(g==='zoom'){ratio=d(h[4],h[8])/d(h[0],h[9]);zoom(view.r+(40-Math.min(1,ratio/cal)*34-view.r)*.1*k)}
+ if(g==='move'){const p=part(sel);if(!p)return say('Select a part before moving it');if(fresh){snap();drag=null;p.fx=p.x;p.fz=p.z}
+  const a=view.th,mx=dx*14*k,mz=dy*14*k;p.fx=(p.fx??p.x)+mx*Math.cos(a)+mz*Math.sin(a);p.fz=(p.fz??p.z)-mx*Math.sin(a)+mz*Math.cos(a);
+  const nx=sn(p.fx),nz=sn(p.fz);if(nx!==p.x||nz!==p.z){const ox=p.x,oz=p.z;p.x=nx;p.z=nz;if(clear(p))draw();else{p.x=ox;p.z=oz}}}
+ if(g==='point'){const b=c.getBoundingClientRect(),x=Math.max(0,Math.min(1,(1-h[8].x-.5)*1.5*k+.5)),y=Math.max(0,Math.min(1,(h[8].y-.5)*1.5*k+.5));
+  $('dot').style.left=x*b.width+'px';$('dot').style.top=y*b.height+'px';const t=hit(b.left+x*b.width,b.top+y*b.height);if(t.pin||t.part){hover=t;say('Pointing at '+(t.pin?'pin '+t.pin[1]:LIB[part(t.part).t].n))}}
+ if(g==='confirm'&&fresh&&now>cool){cool=now+1200;if(hover&&part(hover.pin?hover.pin[0]:hover.part))pick(hover);else say('Point at something first')}}
+$('fit').onclick=()=>{if(!S.parts.length)return say('Add a part first');const x=S.parts.map(p=>p.x),z=S.parts.map(p=>p.z),span=(a)=>Math.max(...a)-Math.min(...a);view.tx=(Math.max(...x)+Math.min(...x))/2;view.tz=(Math.max(...z)+Math.min(...z))/2;zoom(Math.max(span(x),span(z))*1.2+9)};
+$('top').onclick=()=>{view.th=0;view.ph=.1};$('fx').onclick=()=>{pulses=!pulses;$('fx').classList.toggle('on',pulses)};
+addEventListener('keydown',e=>{if(e.target.matches('input,select')||document.body.className==='home')return;const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey,id=cmd?{z:e.shiftKey?'redo':'undo',y:'redo',d:'dup'}[k]:{delete:'del',backspace:'del',r:'rot',f:'fit'}[k];if(id){e.preventDefault();$(id).click()}});
+const eye={...view};
+(function frame(){const now=performance.now();for(const k in view)eye[k]+=(view[k]-eye[k])*(calm?1:.14);
+ let i=0;for(const o of G.children){if(o.userData.part){const t=(now-(born.get(o.userData.part)??-1e4))/500;o.position.y=calm||t>=1?0:6*Math.pow(1-Math.max(0,t),3);for(const m of o.children)if(m.userData.ring)m.scale.setScalar(calm?1:1+Math.sin(now/250)*.06)}
+  else if(o.userData.curve){o.visible=pulses&&!calm;o.position.copy(o.userData.curve.getPoint((now/1600+i++*.23)%1))}}requestAnimationFrame(frame);const b=$('gl'),w=b.clientWidth,h=b.clientHeight;
+ if(c.width!==Math.floor(w*R.getPixelRatio())||c.height!==Math.floor(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ if(document.body.className==='home'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)view.th+=.002;
+ cam.position.set(eye.tx+eye.r*Math.sin(eye.ph)*Math.sin(eye.th),eye.r*Math.cos(eye.ph),eye.tz+eye.r*Math.sin(eye.ph)*Math.cos(eye.th));cam.lookAt(eye.tx,0,eye.tz);R.render(scene,cam)})();
+lib();list();draw();
+</script></body></html>
